@@ -380,11 +380,19 @@ class MainActivity : Activity() {
             KeyEvent.KEYCODE_TV, KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_CHANNEL_UP,
             KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_LAST_CHANNEL, KeyEvent.KEYCODE_TV_INPUT -> return false
         }
-        // The home screen never exits on BACK; the page decides what BACK means.
+        // QUIDDRE SHOP is a plain app, not a home screen. BACK closes an open detail sheet in the
+        // page; when the page has nothing to close, BACK leaves the store and lands on Quiddre TV.
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
-            if (event.action == KeyEvent.ACTION_UP && pageReady) js("window.tv && tv.back()")
-            // held: a design's way out (Back held about 5 s switches it off), so the page hears the repeats
-            else if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && pageReady) js("window.CouchDesign && CouchDesign.backHeld && CouchDesign.backHeld()")
+            if (event.action == KeyEvent.ACTION_UP) {
+                val w = web
+                if (w != null && pageReady) {
+                    w.evaluateJavascript(
+                        "(function(){try{return (window.tv&&tv.back&&tv.back())?'handled':'exit'}catch(e){return 'exit'}})()"
+                    ) { r -> if (r == null || !r.contains("handled")) finish() }
+                } else {
+                    finish()
+                }
+            }
             return true
         }
         return super.dispatchKeyEvent(event)

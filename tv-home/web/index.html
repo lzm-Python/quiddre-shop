@@ -686,6 +686,13 @@ console.log('BOOT_SHOP_HEAD');
     document.body.style.opacity = '0.999';
     setTimeout(function () { document.body.style.opacity = ''; }, 60);
   }, 1350);
+
+  /* ---------- 返回键：详情开着先关详情，否则交给系统退出 ---------- */
+  window.tv = window.tv || {};
+  window.tv.back = function () {
+    if (detail && detail.classList.contains('on')) { closeDetail(); return true; }
+    return false;
+  };
 })();
 </script>
 </body>
