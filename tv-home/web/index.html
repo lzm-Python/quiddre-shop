@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUIDDRE SHOP</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050608; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+
+#stage {
+  position: absolute; left: 50%; top: 50%;
+  width: 1280px; height: 720px;
+  transform-origin: 50% 50%;
+  background: #0b0c10; color: #eef1f6;
+  overflow: hidden;
+  --acc: #7fe3c4;
+}
+
+/* ================= 启动闪屏 ================= */
+#splash {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: #0b0c10; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity .45s ease;
+}
+#splash.out { opacity: 0; pointer-events: none; }
+#splash .sk {
+  width: 86px; height: 86px; color: #7fe3c4; margin-bottom: 26px;
+}
+#splash .sk svg { display: block; width: 100%; height: 100%; }
+#splash .sn {
+  font-size: 26px; font-weight: 700; letter-spacing: 9px; color: #fff;
+  padding-left: 9px;
+}
+#splash .ss {
+  font-size: 11px; letter-spacing: 4px; color: #4e5766; margin-top: 14px;
+}
+#splash .bar {
+  width: 148px; height: 2px; background: rgba(255,255,255,.08);
+  margin-top: 34px; overflow: hidden; border-radius: 2px;
+}
+#splash .bar i {
+  display: block; height: 100%; width: 0; background: #7fe3c4;
+  animation: grow 1.25s ease forwards;
+}
+@keyframes grow { to { width: 100%; } }
+
+/* ================= 顶栏 ================= */
+header {
+  height: 56px; display: flex; align-items: center;
+  padding: 0 34px; border-bottom: 1px solid rgba(255,255,255,.06);
+  position: relative;
+}
+.logo { display: flex; align-items: center; }
+.logo .mk { width: 21px; height: 21px; color: var(--acc); margin-right: 10px; }
+.logo .mk svg { display: block; width: 100%; height: 100%; }
+.logo .nm { font-size: 13px; font-weight: 700; letter-spacing: 4.5px; color: #fff; }
+.logo .sub {
+  font-size: 10px; letter-spacing: 2px; color: #56606f;
+  margin-left: 12px; padding-left: 12px;
+  border-left: 1px solid rgba(255,255,255,.13);
+}
+.hr { margin-left: auto; display: flex; align-items: center; }
+.search {
+  display: flex; align-items: center; height: 30px; padding: 0 14px;
+  border-radius: 15px; background: rgba(255,255,255,.06);
+  font-size: 12px; color: #98a1b0; cursor: pointer;
+  transition: all .16s ease;
+}
+.search .si { width: 13px; height: 13px; margin-right: 7px; }
+.search .si svg { display: block; width: 100%; height: 100%; }
+.search.focus { background: #fff; color: #0b0c10; }
+.clock { font-size: 16px; font-weight: 600; color: #fff; margin-left: 22px; letter-spacing: .5px; }
+.net { display: flex; align-items: center; margin-left: 16px; color: #67707f; }
+.net .ni { width: 16px; height: 16px; }
+.net .ni svg { display: block; width: 100%; height: 100%; }
+
+/* ================= 主体 ================= */
+#body { display: flex; height: 664px; }
+
+/* 左侧导航 */
+#nav {
+  width: 176px; flex-shrink: 0; padding: 20px 12px;
+  border-right: 1px solid rgba(255,255,255,.05);
+}
+#nav .it {
+  height: 44px; display: flex; align-items: center;
+  padding: 0 14px; border-radius: 8px; margin-bottom: 5px;
+  font-size: 14px; color: #848d9c; cursor: pointer;
+  transition: all .16s ease; position: relative;
+}
+#nav .it .dt {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; opacity: .45; margin-right: 12px; flex-shrink: 0;
+}
+#nav .it.focus { background: rgba(127,227,196,.13); color: var(--acc); }
+#nav .it.on { color: #dfe4ee; }
+#nav .it.on::before {
+  content: ''; position: absolute; left: 0; top: 13px; bottom: 13px;
+  width: 3px; border-radius: 2px; background: #dfe4ee;
+}
+#nav .it.on .dt { opacity: 1; }
+#nav .tips {
+  margin-top: 26px; padding: 0 14px;
+  font-size: 10px; line-height: 1.9; color: #4e5766; letter-spacing: .5px;
+}
+
+/* 内容区 */
+main { flex: 1; padding: 24px 34px 0; position: relative; }
+.mh { display: flex; align-items: baseline; }
+.mh h1 { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
+.mh .cnt { font-size: 11px; color: #56606f; margin-left: 11px; }
+.mh .hint { margin-left: auto; font-size: 11px; color: #414956; }
+
+.grid { display: flex; flex-wrap: wrap; margin-top: 16px; }
+.card {
+  width: 246px; height: 160px; margin: 0 12px 12px 0;
+  border-radius: 12px; padding: 15px 17px;
+  background: rgba(255,255,255,.042);
+  border: 1px solid rgba(255,255,255,.055);
+  display: flex; flex-direction: column; justify-content: center;
+  cursor: pointer;
+  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.card:nth-child(4n) { margin-right: 0; }
+.card .ic {
+  width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 700; color: #fff; margin-bottom: 11px;
+}
+.card .ifo { width: 100%; overflow: hidden; }
+.card .t {
+  font-size: 15px; font-weight: 600; color: #f2f5fa;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card .m {
+  font-size: 10.5px; color: #6b7483; margin-top: 5px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.card .tag {
+  display: inline-block; margin-top: 9px;
+  height: 22px; line-height: 22px; padding: 0 11px;
+  border-radius: 11px; font-size: 10px;
+  background: rgba(255,255,255,.1); color: #c8cfdb;
+}
+.card .tag.on { background: rgba(127,227,196,.15); color: var(--acc); }
+.card .tag.up { background: rgba(240,170,90,.16); color: #f0aa5a; }
+.card.focus {
+  transform: translateY(-4px);
+  background: rgba(255,255,255,.085);
+  box-shadow: 0 0 0 2px #ffffff, 0 16px 34px rgba(0,0,0,.5);
+}
+
+/* 远程推送视图 */
+#viewPush { display: flex; height: 100%; align-items: center; }
+.pushL { width: 300px; flex-shrink: 0; }
+.pushL h1 { font-size: 22px; font-weight: 700; }
+.pushL .pd { font-size: 11.5px; line-height: 1.85; color: #6b7483; margin-top: 12px; }
+.pushL .addr {
+  margin-top: 22px; padding: 13px 16px; border-radius: 10px;
+  background: rgba(127,227,196,.08); border: 1px solid rgba(127,227,196,.18);
+  font-size: 13px; color: var(--acc); letter-spacing: .5px;
+  font-family: Menlo, Consolas, monospace;
+}
+.steps { margin-top: 24px; }
+.steps .st { display: flex; margin-bottom: 16px; }
+.steps .sn2 {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; margin-right: 11px;
+  background: rgba(255,255,255,.08); color: #98a1b0;
+  font-size: 10px; line-height: 20px; text-align: center;
+}
+.steps .sx { font-size: 11.5px; line-height: 20px; color: #848d9c; }
+.pushR { flex: 1; display: flex; align-items: center; justify-content: center; }
+.qrbox {
+  width: 300px; padding: 18px; border-radius: 14px;
+  background: #f4f6f9; text-align: center;
+  box-shadow: 0 18px 46px rgba(0,0,0,.45);
+}
+.qrbox .qr { width: 264px; height: 264px; }
+.qrbox .qr svg { display: block; width: 100%; height: 100%; }
+.qrbox .qt {
+  font-size: 10.5px; color: #5c6472; margin-top: 12px; letter-spacing: .5px;
+}
+
+/* ================= 详情面板 ================= */
+#detail {
+  position: absolute; right: 0; top: 56px; bottom: 0; width: 400px;
+  background: #0f1117; border-left: 1px solid rgba(255,255,255,.08);
+  padding: 30px 28px; z-index: 20;
+  transform: translateX(100%);
+  transition: transform .26s ease;
+}
+#detail.on { transform: translateX(0); }
+.dhead { display: flex; align-items: center; }
+.dic {
+  width: 62px; height: 62px; border-radius: 16px; margin-right: 16px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; color: #fff;
+}
+.dn { font-size: 19px; font-weight: 700; }
+.dm { font-size: 11.5px; color: #6b7483; margin-top: 8px; }
+.dmeta {
+  display: flex; margin-top: 26px;
+  border-top: 1px solid rgba(255,255,255,.07); padding-top: 20px;
+}
+.dmeta > div { flex: 1; }
+.dmeta .k2 { font-size: 10px; color: #4e5766; letter-spacing: 1px; }
+.dmeta .v2 { font-size: 13px; color: #dfe4ee; margin-top: 7px; font-weight: 500; }
+.ddesc {
+  font-size: 12px; line-height: 2; color: #848d9c; margin-top: 24px;
+  min-height: 72px;
+}
+.dfrom {
+  font-size: 10.5px; color: #4e5766; margin-top: 10px;
+}
+.dver {
+  margin-top: 22px; border-top: 1px solid rgba(255,255,255,.07); padding-top: 16px;
+}
+.dvt { font-size: 10px; color: #4e5766; letter-spacing: 1px; margin-bottom: 8px; }
+.dvr { display: flex; font-size: 11px; line-height: 2.1; color: #6b7483; }
+.dvr b { width: 84px; font-weight: 500; color: #c8cfdb; }
+.dvr i { width: 58px; font-style: normal; color: #4e5766; }
+.dbtns { display: flex; position: absolute; left: 28px; right: 28px; bottom: 28px; }
+.btn {
+  height: 42px; border-radius: 21px; padding: 0 26px; line-height: 42px;
+  font-size: 13px; text-align: center; cursor: pointer; margin-right: 12px;
+  background: rgba(255,255,255,.09); color: #dfe4ee;
+  transition: all .16s ease;
+}
+.btn.primary { background: var(--acc); color: #06201a; font-weight: 600; }
+.btn.focus { box-shadow: 0 0 0 2px #fff; }
+.btn.primary.focus { background: #9aefd6; }
+
+/* toast */
+#toast {
+  position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+  background: rgba(255,255,255,.96); color: #0b0c10;
+  font-size: 13px; padding: 10px 22px; border-radius: 18px;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease; z-index: 70;
+  font-weight: 500; white-space: nowrap;
+}
+#toast.on { opacity: 1; }
+</style>
+<script>
+window.addEventListener('error', function (e) {
+  try {
+    console.log('JSERROR ' + e.message + ' line ' + e.lineno);
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:9999;color:#ff6b6b;' +
+      'font:13px/1.5 monospace;background:#120000;padding:8px 12px;white-space:pre-wrap';
+    d.textContent = 'JS ERROR: ' + e.message + '  (line ' + e.lineno + ':' + e.colno + ')';
+    document.body.appendChild(d);
+  } catch (x) {}
+});
+console.log('BOOT_SHOP_HEAD');
+</script>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ========== 启动闪屏 ========== -->
+  <div id="splash">
+    <div class="sk">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="3"></circle>
+        <path d="M24 24 L36 36" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+        <circle cx="24" cy="24" r="6.5" fill="currentColor" opacity="0.9"></circle>
+      </svg>
+    </div>
+    <div class="sn">QUIDDRE SHOP</div>
+    <div class="ss">应用商店 · 电视版 V1.0</div>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <!-- ========== 顶栏 ========== -->
+  <header>
+    <div class="logo">
+      <span class="mk">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="3.4"></circle>
+          <path d="M24 24 L36 36" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"></path>
+          <circle cx="24" cy="24" r="6.5" fill="currentColor"></circle>
+        </svg>
+      </span>
+      <span class="nm">QUIDDRE</span>
+      <span class="sub">SHOP</span>
+    </div>
+    <div class="hr">
+      <div class="search focusable" data-act="search">
+        <span class="si">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+            <path d="M15.5 15.5 L21 21" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span>搜索应用</span>
+      </div>
+      <span class="clock" id="clk">19:20</span>
+      <span class="net">
+        <span class="ni">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 8.5C8 3.5 16 3.5 22 8.5" stroke-linecap="round"></path>
+            <path d="M5.5 12.5C9.5 9 14.5 9 18.5 12.5" stroke-linecap="round"></path>
+            <circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+      </span>
+    </div>
+  </header>
+
+  <!-- ========== 主体 ========== -->
+  <div id="body">
+    <nav id="nav">
+      <div class="it on focusable" data-cat="推荐"><span class="dt"></span><span>推荐</span></div>
+      <div class="it focusable" data-cat="点播"><span class="dt"></span><span>点播</span></div>
+      <div class="it focusable" data-cat="直播"><span class="dt"></span><span>直播</span></div>
+      <div class="it focusable" data-cat="工具"><span class="dt"></span><span>工具</span></div>
+      <div class="it focusable" data-cat="更新"><span class="dt"></span><span>更新</span></div>
+      <div class="it focusable" data-cat="推送"><span class="dt"></span><span>远程推送</span></div>
+      <div class="tips">已安装 3 款<br>全部应用来自官方渠道</div>
+    </nav>
+
+    <main>
+      <div id="viewList">
+        <div class="mh">
+          <h1 id="vTitle">推荐</h1>
+          <span class="cnt" id="vCnt"></span>
+          <span class="hint">按 OK 查看详情</span>
+        </div>
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <div id="viewPush" hidden>
+        <div class="pushL">
+          <h1>远程推送</h1>
+          <div class="pd">手机或电脑打开下面的地址，选择 APK 上传，电视端会自动接收并安装。不用 U 盘，也不用在电视上打字。</div>
+          <div class="addr">http://192.168.86.8:8910</div>
+          <div class="steps">
+            <div class="st"><span class="sn2">1</span><span class="sx">手机连同一个 WiFi</span></div>
+            <div class="st"><span class="sn2">2</span><span class="sx">浏览器打开上面的地址</span></div>
+            <div class="st"><span class="sn2">3</span><span class="sx">选 APK 文件，点上传</span></div>
+          </div>
+        </div>
+        <div class="pushR">
+          <div class="qrbox">
+            <div class="qr" id="qr"></div>
+            <div class="qt">扫码直达 · 仅限同一局域网</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== 详情面板 ========== -->
+  <aside id="detail">
+    <div class="dhead">
+      <div class="dic" id="dIc">极</div>
+      <div>
+        <div class="dn" id="dName">云视听极光</div>
+        <div class="dm" id="dMfr">腾讯视频 · 20.5.0</div>
+      </div>
+    </div>
+    <div class="dmeta">
+      <div><div class="k2">大小</div><div class="v2" id="dSize">17 MB</div></div>
+      <div><div class="k2">分类</div><div class="v2" id="dCat">点播</div></div>
+      <div><div class="k2">更新</div><div class="v2" id="dDate">11-26</div></div>
+    </div>
+    <div class="ddesc" id="dDesc"></div>
+    <div class="dfrom" id="dPkg"></div>
+    <div class="dver" id="dVer"></div>
+    <div class="dbtns">
+      <div class="btn primary focusable" id="dBtn" data-act="install">安装</div>
+      <div class="btn focusable" data-act="close">关闭</div>
+    </div>
+  </aside>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  console.log('L1_IIFE_START');
+
+  var stage = document.getElementById('stage');
+  var splash = document.getElementById('splash');
+  var grid = document.getElementById('grid');
+  var vTitle = document.getElementById('vTitle');
+  var vCnt = document.getElementById('vCnt');
+  var viewList = document.getElementById('viewList');
+  var viewPush = document.getElementById('viewPush');
+  var detail = document.getElementById('detail');
+  var toast = document.getElementById('toast');
+
+  /* ---------- 自适应缩放 ---------- */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.onresize = fit;
+  console.log('L2_FIT');
+  fit();
+
+  /* ---------- 应用数据 ---------- */
+  var APPS = [
+    { n: '云视听极光', k: '极', c: '点播', m: '腾讯视频', v: '20.5.0', s: '17 MB', on: true, g: '#1b5bb5,#4aa6ff', pkg: 'com.ktcp.video',
+      d: '腾讯视频 TV 版。院线新片、热播剧集、综艺动漫，支持 4K 与杜比音效，扫码登录会员。', dt: '11-26' },
+    { n: '银河奇异果', k: '奇', c: '点播', m: '爱奇艺', v: '9.8.2', s: '42 MB', up: true, g: '#1c7a44,#43c67c', pkg: 'com.gitv.tv',
+      d: '爱奇艺 TV 版。独播剧、自制综艺、电影片库，支持帧享 4K 与智能推荐。', dt: '11-24' },
+    { n: 'CIBN 酷喵', k: '酷', c: '点播', m: '优酷', v: '8.2.1', s: '51 MB', g: '#2f3f9e,#6a7ee8', pkg: 'com.cibn.tv',
+      d: '优酷 TV 版。港剧场、悬疑剧场、独播剧集，支持酷喵会员跨端通用。', dt: '11-21' },
+    { n: '芒果 TV', k: '芒', c: '点播', m: '芒果', v: '7.2.0', s: '46 MB', g: '#c96a12,#f0a542', pkg: 'com.hunantv.license',
+      d: '湖南广电 TV 版。综艺强项，芒果独播剧集与晚会直播。', dt: '11-19' },
+    { n: '云视听小电视', k: '小', c: '点播', m: '哔哩哔哩', v: '1.9.6', s: '29 MB', on: true, g: '#b03a62,#ee6d9c', pkg: 'com.xiaodianshi.tv',
+      d: '哔哩哔哩 TV 版。番剧、纪录片、UP 主投稿，支持扫码登录与弹幕。', dt: '11-25' },
+    { n: '云视听 MoreTV', k: 'M', c: '点播', m: 'MoreTV', v: '8.1.5', s: '33 MB', g: '#1a7d72,#3fc4b4', pkg: 'com.moretv.android',
+      d: '老牌电视点播应用。聚合多家内容源，支持直播频道回看。', dt: '11-12' },
+    { n: '咪咕视频 TV', k: '咪', c: '点播', m: '咪咕', v: '3.2.0', s: '38 MB', g: '#b5352f,#e8615a', pkg: 'com.cmvideo.tv',
+      d: '体育赛事见长，五大联赛、CBA 与世界杯版权内容，支持多路解说。', dt: '11-08' },
+    { n: '央视频 TV', k: '央', c: '直播', m: '央视', v: '5.9.8', s: '38 MB', on: true, g: '#a82b26,#e05a4f', pkg: 'com.cctv.xst',
+      d: '中央电视台官方 TV 应用。CCTV 全频道直播、新闻联播回看、大型晚会同步。', dt: '11-26' },
+    { n: 'CCTV 新视听', k: 'C', c: '直播', m: '央视网', v: '4.1.2', s: '36 MB', g: '#8a2b3a,#c9556a', pkg: 'com.cctv.newtv',
+      d: '央视网 TV 端。频道直播与时政专题，画质稳定、无第三方广告。', dt: '11-05' },
+    { n: '当贝市场', k: '当', c: '工具', m: '当贝', v: '4.2.1', s: '18 MB', up: true, g: '#b8471a,#f07d3f', pkg: 'com.dangbeimarket',
+      d: '电视应用市场。应用下载、卸载、清理加速与远程安装一站式管理。', dt: '11-23' },
+    { n: '小白文件管理器', k: '白', c: '工具', m: 'TV 工具', v: '3.8.6', s: '6 MB', g: '#2f4f6a,#5f88ad', pkg: 'com.xiaobai.filemanager',
+      d: '轻量文件管理。U 盘读写、局域网共享、APK 批量安装，适合老机型。', dt: '10-30' },
+    { n: '乐播投屏', k: '乐', c: '工具', m: '乐播', v: '5.2.0', s: '21 MB', g: '#1a6fb5,#3f9cea', pkg: 'com.hpplay.sdk',
+      d: '手机投屏到电视。支持镜像、视频推送与远程控制，兼容安卓与 iOS。', dt: '11-15' },
+    { n: 'MX Player', k: 'M', c: '工具', m: '本地播放', v: '1.46.0', s: '24 MB', g: '#26306a,#4a5ca8', pkg: 'com.mxtech.videoplayer',
+      d: '本地播放器。硬解能力强，支持字幕挂载与多音轨切换。', dt: '10-22' },
+    { n: 'VLC', k: 'V', c: '工具', m: '本地播放', v: '3.5.4', s: '32 MB', g: '#b55a16,#e8913f', pkg: 'org.videolan.vlc',
+      d: '开源播放器。几乎通吃所有封装格式，支持 SMB 与 DLNA 直连播放。', dt: '10-18' }
+  ];
+
+  var CAT = '推荐';
+  var curApp = null;
+
+  /* ---------- 渲染 ---------- */
+  function listOf(cat) {
+    if (cat === '推荐') return APPS.slice(0, 12);
+    if (cat === '更新') return APPS.filter(function (a) { return a.up; });
+    return APPS.filter(function (a) { return a.c === cat; });
+  }
+
+  function render() {
+    if (CAT === '推送') {
+      viewList.hidden = true;
+      viewPush.hidden = false;
+      return;
+    }
+    viewList.hidden = false;
+    viewPush.hidden = true;
+
+    var arr = listOf(CAT);
+    vTitle.textContent = CAT;
+    vCnt.textContent = '共 ' + arr.length + ' 款';
+    var html = '';
+    for (var i = 0; i < arr.length; i++) {
+      var a = arr[i];
+      var tag = a.on ? '<div class="tag on">已安装</div>'
+              : (a.up ? '<div class="tag up">可更新</div>' : '<div class="tag">安装</div>');
+      html += '<div class="card focusable" data-i="' + i + '" data-name="' + a.n + '">' +
+                '<div class="ic" style="background:linear-gradient(135deg,' + a.g + ')">' + a.k + '</div>' +
+                '<div class="ifo">' +
+                  '<div class="t">' + a.n + '</div>' +
+                  '<div class="m">' + a.m + ' · ' + a.v + '</div>' +
+                  tag +
+                '</div>' +
+              '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  /* ---------- 详情 ---------- */
+  function openDetail(a) {
+    curApp = a;
+    document.getElementById('dIc').textContent = a.k;
+    document.getElementById('dIc').style.background = 'linear-gradient(135deg,' + a.g + ')';
+    document.getElementById('dName').textContent = a.n;
+    document.getElementById('dMfr').textContent = a.m + ' · ' + a.v;
+    document.getElementById('dSize').textContent = a.s;
+    document.getElementById('dCat').textContent = a.c;
+    document.getElementById('dDate').textContent = a.dt;
+    document.getElementById('dDesc').textContent = a.d;
+    document.getElementById('dPkg').textContent = '包名 ' + a.pkg + ' · 官方渠道';
+    document.getElementById('dVer').innerHTML =
+      '<div class="dvt">版本记录</div>' +
+      '<div class="dvr"><b>' + a.v + '</b><i>' + a.dt + '</i><span>当前版本 · ' + a.s + '</span></div>' +
+      '<div class="dvr"><b>历史版本</b><i>—</i><span>常规修复与机型适配</span></div>';
+    var b = document.getElementById('dBtn');
+    b.textContent = a.on ? '打开' : (a.up ? '更新' : '安装');
+    detail.classList.add('on');
+    rmAllFocus();
+    addFocus(b);
+  }
+  function closeDetail() {
+    detail.classList.remove('on');
+    curApp = null;
+    rmAllFocus();
+    var items = focusables();
+    if (items.length) addFocus(items[0]);
+  }
+
+  /* ---------- 焦点 ---------- */
+  function focusables() {
+    var all = document.querySelectorAll('.focusable');
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.offsetParent === null) continue;
+      if (!detail.classList.contains('on') && detail.contains(el)) continue;
+      out.push(el);
+    }
+    return out;
+  }
+  function hasFocus(el) { return el.classList.contains('focus'); }
+  function addFocus(el) { if (el) el.classList.add('focus'); }
+  function rmAllFocus() {
+    var all = document.querySelectorAll('.focusable.focus');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('focus');
+  }
+
+  function move(dir) {
+    var items = focusables();
+    if (!items.length) return;
+    var active = null, ai = 0;
+    for (var i = 0; i < items.length; i++) {
+      if (hasFocus(items[i])) { active = items[i]; ai = i; break; }
+    }
+    if (!active) { addFocus(items[0]); return; }
+    var r0 = active.getBoundingClientRect();
+    var cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
+    var best = -1, bestScore = 1e9;
+    for (var k = 0; k < items.length; k++) {
+      if (k === ai) continue;
+      var r = items[k].getBoundingClientRect();
+      var x = r.left + r.width / 2, y = r.top + r.height / 2;
+      var dx = x - cx, dy = y - cy, ok = false, p = 0, s = 0;
+      if (dir === 37) { ok = dx < -6; p = -dx; s = Math.abs(dy); }
+      else if (dir === 39) { ok = dx > 6; p = dx; s = Math.abs(dy); }
+      else if (dir === 38) { ok = dy < -6; p = -dy; s = Math.abs(dx); }
+      else if (dir === 40) { ok = dy > 6; p = dy; s = Math.abs(dx); }
+      if (!ok) continue;
+      var score = p + s * 2.6;
+      if (score < bestScore) { bestScore = score; best = k; }
+    }
+    if (best >= 0) {
+      active.classList.remove('focus');
+      addFocus(items[best]);
+    }
+  }
+
+  /* ---------- 动作 ---------- */
+  function activate() {
+    var items = focusables();
+    var el = null;
+    for (var i = 0; i < items.length; i++) if (hasFocus(items[i])) { el = items[i]; break; }
+    if (!el) return;
+
+    if (el.id === 'dBtn') {
+      var a = curApp;
+      if (!a) return;
+      toastShow(a.on ? '打开：' + a.n : '开始安装：' + a.n);
+      return;
+    }
+    if (el.getAttribute('data-act') === 'close') { closeDetail(); return; }
+    if (el.getAttribute('data-act') === 'search') { toastShow('搜索：需要壳 APK 提供输入法支持'); return; }
+    if (el.getAttribute('data-cat')) {
+      var c = el.getAttribute('data-cat');
+      if (c === CAT) { return; }
+      CAT = c;
+      var its = document.querySelectorAll('#nav .it');
+      for (var j = 0; j < its.length; j++) {
+        if (its[j].getAttribute('data-cat') === c) its[j].classList.add('on');
+        else its[j].classList.remove('on');
+      }
+      console.log('L2b_BEFORE_RENDER');
+  render();
+  console.log('L3_RENDER_OK');
+      rmAllFocus();
+      addFocus(el);
+      return;
+    }
+    if (el.hasAttribute('data-i')) {
+      var arr = listOf(CAT);
+      var a2 = arr[parseInt(el.getAttribute('data-i'), 10)];
+      if (a2) openDetail(a2);
+      return;
+    }
+    toastShow('打开：' + (el.getAttribute('data-name') || '项目'));
+  }
+
+  var tm = null;
+  function toastShow(t) {
+    toast.textContent = t;
+    toast.classList.add('on');
+    if (tm) clearTimeout(tm);
+    tm = setTimeout(function () { toast.classList.remove('on'); }, 1600);
+  }
+
+  /* ---------- 键盘 ---------- */
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 19) k = 38; else if (k === 20) k = 40;
+    else if (k === 21) k = 37; else if (k === 22) k = 39;
+    else if (k === 23) k = 13;
+    if (k >= 37 && k <= 40) { e.preventDefault(); move(k); }
+    else if (k === 13) { e.preventDefault(); activate(); }
+    else if (k === 27 || k === 8) {
+      e.preventDefault();
+      if (detail.classList.contains('on')) closeDetail();
+    }
+  });
+
+  /* ---------- 时钟 ---------- */
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function tick() {
+    var d = new Date();
+    document.getElementById('clk').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  tick();
+  setInterval(tick, 20000);
+
+  /* ---------- 伪二维码（仅示意） ---------- */
+  function buildQR() {
+    var N = 25, cell = 264 / N, seed = 20261202;
+    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+    function finder(x, y, ox, oy) {
+      var dx = x - ox, dy = y - oy;
+      if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return null;
+      var edge = (dx === 0 || dy === 0 || dx === 6 || dy === 6);
+      var core = (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4);
+      return edge || core;
+    }
+    var s = '<svg viewBox="0 0 264 264" xmlns="http://www.w3.org/2000/svg">';
+    s += '<rect width="264" height="264" fill="#f4f6f9"/>';
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var v = null;
+        var f1 = finder(x, y, 0, 0), f2 = finder(x, y, N - 7, 0), f3 = finder(x, y, 0, N - 7);
+        if (f1 !== null) v = f1;
+        else if (f2 !== null) v = f2;
+        else if (f3 !== null) v = f3;
+        else {
+          var near = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+          v = near ? false : (rnd() > 0.52);
+        }
+        if (v) s += '<rect x="' + (x * cell).toFixed(2) + '" y="' + (y * cell).toFixed(2) +
+                    '" width="' + cell.toFixed(2) + '" height="' + cell.toFixed(2) + '" fill="#11141a"/>';
+      }
+    }
+    s += '</svg>';
+    document.getElementById('qr').innerHTML = s;
+  }
+  buildQR();
+
+  /* ---------- 启动 ---------- */
+  console.log('L2b_BEFORE_RENDER');
+  render();
+  console.log('L3_RENDER_OK');
+  addFocus(document.querySelector('#nav .it'));
+  console.log('L4_FOCUS_OK');
+  if (location.hash === '#p1') { setTimeout(function () { openDetail(APPS[0]); }, 120); }
+  if (location.hash === '#p2') {
+    setTimeout(function () {
+      CAT = '推送'; viewList.hidden = true; viewPush.hidden = false;
+      var its = document.querySelectorAll('#nav .it');
+      for (var i = 0; i < its.length; i++) {
+        if (its[i].getAttribute('data-cat') === '推送') { its[i].classList.add('on'); rmAllFocus(); addFocus(its[i]); }
+        else its[i].classList.remove('on');
+      }
+    }, 120);
+  }
+  console.log('L5_BEFORE_TIMER');
+  setTimeout(function () {
+    console.log('L6_IN_TIMER');
+    if (splash && splash.parentNode) { splash.parentNode.removeChild(splash); }
+    document.body.style.opacity = '0.999';
+    setTimeout(function () { document.body.style.opacity = ''; }, 60);
+  }, 1350);
+})();
+</script>
+</body>
+</html>
